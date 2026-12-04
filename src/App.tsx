@@ -3,6 +3,7 @@ import type { CSSProperties, FormEvent } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { decryptGender } from './revealCrypto'
 import { PhotoboothModal, type GuestPrediction } from './components/PhotoboothModal'
+import { WatercolorBackground } from './components/WatercolorBackground'
 import './App.css'
 import assetMain from './assets/Blue and Pink Watercolor Gender Reveal Invitation.png'
 import asset1 from './assets/Blue and Pink Watercolor Gender Reveal Invitation (1).png'
@@ -117,6 +118,7 @@ function App() {
     refresh()
 
     const channel = subscribeToEntries(EVENT_ID, refresh)
+    const pollInterval = isArrival ? window.setInterval(refresh, 3000) : null
 
     const storageHandler = (event: StorageEvent) => {
       if (event.key === 'gender-reveal-entries') refresh()
@@ -134,8 +136,9 @@ function App() {
       isMounted = false
       window.removeEventListener('storage', storageHandler)
       channel?.unsubscribe()
+      if (pollInterval !== null) window.clearInterval(pollInterval)
     }
-  }, [])
+  }, [isArrival])
 
   const guestUrl = useMemo(() => {
     const url = new URL(window.location.href)
@@ -194,8 +197,7 @@ function App() {
   if (isArrival) {
     return (
       <main className="arrival-page">
-        <div className="arrival-wash arrival-wash-pink" aria-hidden="true" />
-        <div className="arrival-wash arrival-wash-blue" aria-hidden="true" />
+        <WatercolorBackground />
 
         <img src={asset1} alt="" className="arrival-deco arrival-deco-1" aria-hidden="true" />
         <img src={asset2} alt="" className="arrival-deco arrival-deco-2" aria-hidden="true" />
@@ -446,7 +448,7 @@ function App() {
         <img src={assetMain} alt="" className="page-deco page-deco-br" aria-hidden="true" />
         <section className="guest-card">
           <p className="guest-kicker">The greatest race ever</p>
-          <h1 className="arrival-title"><span className="arrival-boy">BOY</span> <span className="arrival-or">OR</span> <span className="arrival-girl">GIRL?</span></h1>
+          <h1 className="guest-title"><span className="guest-title-boy">BOY</span> <span className="guest-title-or">OR</span> <span className="guest-title-girl">GIRL?</span></h1>
           <p className="guest-intro">Join the race and make your prediction!</p>
           {submitted ? (
             <div className="success-card">
@@ -504,17 +506,31 @@ function App() {
 
   return (
     <main className={`host-page ${showReveal ? `theme-${revealGender.toLowerCase()}` : ''}`}>
+      <WatercolorBackground />
       <section className="race-panel">
+        <div className="race-watercolor-bg" aria-hidden="true">
+          <img className="race-wash race-wash-blue" src={asset6} alt="" />
+          <img className="race-wash race-wash-pink" src={asset4} alt="" />
+          <img className="race-balloons race-balloons-blue" src={asset2} alt="" />
+          <img className="race-balloons race-balloons-pink" src={asset1} alt="" />
+        </div>
         <div className="race-heading">
           <p>The greatest race ever</p>
           {showReveal ? (
             <h1 className={`revealed-title ${revealGender.toLowerCase()}`}>It’s a <span>{revealGender}!</span></h1>
           ) : (
-            <h1 className="arrival-title"><span className="arrival-boy">BOY</span> <span className="arrival-or">OR</span> <span className="arrival-girl">GIRL?</span></h1>
+            <h1 className="race-title">
+              <img className="race-heading-bow" src={asset3} alt="" aria-hidden="true" />
+              <span className="race-title-boy">BOY</span> <span className="race-title-or">OR</span> <span className="race-title-girl">GIRL?</span>
+              <img className="race-heading-bow" src={asset5} alt="" aria-hidden="true" />
+            </h1>
           )}
         </div>
 
         <div className={`track ${raceStarted ? 'race-running' : ''}`}>
+          {!showReveal && (
+            <img className="track-watermark" src={assetMain} alt="" aria-hidden="true" />
+          )}
           {raceStarted && (
             <div className="race-timer" aria-live="polite">
               ⏱️ 0:{String(raceSecondsLeft).padStart(2, '0')}
@@ -568,6 +584,7 @@ function App() {
 
       <aside className="side-panel">
         <section className="qr-card">
+          <img className="qr-card-bubbles" src={asset7} alt="" aria-hidden="true" />
           <h2>Join the race</h2>
           <p>Scan to enter your guess</p>
           <div className="qr-box">

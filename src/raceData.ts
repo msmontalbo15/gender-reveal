@@ -75,6 +75,30 @@ export async function fetchEntries(eventId: string): Promise<RaceEntry[]> {
   }))
 }
 
+export async function fetchGuestEntryByDevice(eventId: string): Promise<RaceEntry | null> {
+  const deviceId = getGuestDeviceId()
+  if (!supabase) {
+    return readLocalEntries().find((entry) => entry.id === deviceId) ?? null
+  }
+
+  const { data, error } = await supabase
+    .from('race_entries')
+    .select('*')
+    .eq('event_id', eventId)
+    .eq('device_id', deviceId)
+    .maybeSingle()
+
+  if (error || !data) return null
+
+  return {
+    id: data.id,
+    name: data.guest_name,
+    prediction: data.prediction,
+    babyName: data.baby_name,
+    createdAt: data.created_at,
+  }
+}
+
 export async function addEntry(eventId: string, entry: Omit<RaceEntry, 'id' | 'createdAt'>) {
   const deviceId = getGuestDeviceId()
 

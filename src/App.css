@@ -2,7 +2,7 @@
 body {
   margin: 0;
   min-height: 100dvh;
-  background: linear-gradient(120deg, #e8f4fd 0%, #ffffff 48%, #fdebf1 100%);
+  background: #ffffff;
   font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
   position: relative;
   overflow-x: hidden;
@@ -54,12 +54,58 @@ body::after {
   overflow: hidden;
   border: 1px solid #f1ccd8;
   border-radius: 28px;
-  background: radial-gradient(circle at 10% 12%, #d5edf8 0 55px, transparent 56px),
-    radial-gradient(circle at 90% 14%, #fbd1dc 0 70px, transparent 71px),
+  background: radial-gradient(circle at 12% 14%, rgba(213, 237, 248, 0.72) 0 85px, transparent 160px),
+    radial-gradient(circle at 88% 16%, rgba(251, 209, 220, 0.72) 0 95px, transparent 175px),
     linear-gradient(145deg, #fdfefe, #fff5f8);
+  box-shadow: 0 22px 54px rgba(176, 134, 152, 0.14);
+}
+.race-watercolor-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.race-wash {
+  position: absolute;
+  opacity: 0.42;
+  filter: saturate(1.05);
+}
+.race-wash-blue {
+  top: -70px;
+  left: -70px;
+  width: 260px;
+}
+.race-wash-pink {
+  right: -60px;
+  bottom: -60px;
+  width: 250px;
+}
+.race-balloons {
+  position: absolute;
+  top: 10px;
+  width: 112px;
+  opacity: 0.88;
+  filter: drop-shadow(0 10px 16px rgba(120, 100, 115, 0.12));
+}
+.race-balloons-blue {
+  left: 16px;
+}
+.race-balloons-pink {
+  right: 16px;
 }
 .race-heading {
+  position: relative;
+  z-index: 2;
   text-align: center;
+}
+.race-heading-bow {
+  display: inline-block;
+  width: clamp(32px, 4vw, 48px);
+  height: auto;
+  vertical-align: middle;
+  margin: 0 10px;
+  filter: drop-shadow(0 4px 8px rgba(120, 100, 115, 0.12));
 }
 .race-heading p {
   margin: 0 0 6px;
@@ -69,16 +115,36 @@ body::after {
   letter-spacing: 5px;
   text-transform: uppercase;
 }
-.race-heading h1 {
+.race-heading h1:not(.race-title) {
   margin: 0;
   color: #69b7df;
   font: 900 clamp(42px, 7vw, 76px) / 1 Georgia, serif;
 }
-.race-heading h1 span {
+.race-heading h1:not(.race-title) span {
   color: #f59eb5;
+}
+.race-heading h1.race-title {
+  margin: 0 0 12px;
+  color: #5a5a5a;
+  font-family: 'Bobby Jones', 'Bobby Jones Soft', 'Baloo 2', 'Trebuchet MS', sans-serif;
+  font-size: clamp(46px, 7.5vw, 72px);
+  font-weight: 900;
+  letter-spacing: 3px;
+  line-height: 1.05;
+  text-shadow: 0 3px 10px rgba(79, 93, 117, 0.12);
+}
+.race-heading h1.race-title .race-title-boy {
+  color: #4f9ee3;
+}
+.race-heading h1.race-title .race-title-or {
+  color: #5a5a5a;
+}
+.race-heading h1.race-title .race-title-girl {
+  color: #f38ba8;
 }
 .track {
   position: relative;
+  z-index: 2;
   height: 370px;
   margin-top: 24px;
   border: 2px solid #ead3da;
@@ -94,6 +160,24 @@ body::after {
       #eef7fb 65%,
       #e0f1f8 100%
     );
+}
+.track-watermark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 190px;
+  height: auto;
+  transform: translate(-50%, -50%);
+  opacity: 0.16;
+  pointer-events: none;
+  z-index: 1;
+}
+.qr-card-bubbles {
+  display: block;
+  width: 78px;
+  height: auto;
+  margin: 0 auto 8px;
+  filter: drop-shadow(0 4px 8px rgba(120, 100, 115, 0.1));
 }
 .egg-cell {
   position: absolute;
@@ -334,14 +418,35 @@ body::after {
   letter-spacing: 3px;
   text-transform: uppercase;
 }
-.guest-card h1 {
+.guest-card h1:not(.guest-title) {
   margin: 0 0 6px;
   color: #69b7df;
   font: 900 42px Georgia, serif;
   text-align: center;
 }
-.guest-card h1 span {
+.guest-card h1:not(.guest-title) span {
   color: #f49ab5;
+}
+.guest-card h1.guest-title {
+  margin: 0 0 10px;
+  color: #5a5a5a;
+  font-family: 'Bobby Jones', 'Bobby Jones Soft', 'Baloo 2', 'Trebuchet MS', sans-serif;
+  font-size: clamp(26px, 8vw, 42px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  line-height: 1.05;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 3px 10px rgba(79, 93, 117, 0.12);
+}
+.guest-card h1.guest-title .guest-title-boy {
+  color: #4f9ee3;
+}
+.guest-card h1.guest-title .guest-title-or {
+  color: #5a5a5a;
+}
+.guest-card h1.guest-title .guest-title-girl {
+  color: #f38ba8;
 }
 .guest-intro {
   margin: 0 0 24px;
@@ -731,7 +836,25 @@ body::after {
   .track {
     height: 300px;
   }
-  .egg-cell {
+  .track-watermark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 190px;
+  height: auto;
+  transform: translate(-50%, -50%);
+  opacity: 0.16;
+  pointer-events: none;
+  z-index: 1;
+}
+.qr-card-bubbles {
+  display: block;
+  width: 78px;
+  height: auto;
+  margin: 0 auto 8px;
+  filter: drop-shadow(0 4px 8px rgba(120, 100, 115, 0.1));
+}
+.egg-cell {
     right: 10px;
     width: 92px;
     height: 92px;
@@ -748,13 +871,31 @@ body::after {
   .side-panel {
     grid-template-columns: 1fr;
   }
-  .race-heading h1 {
+  .race-heading h1:not(.race-title) {
     font-size: 38px;
   }
   .track {
     height: 260px;
   }
-  .egg-cell {
+  .track-watermark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 190px;
+  height: auto;
+  transform: translate(-50%, -50%);
+  opacity: 0.16;
+  pointer-events: none;
+  z-index: 1;
+}
+.qr-card-bubbles {
+  display: block;
+  width: 78px;
+  height: auto;
+  margin: 0 auto 8px;
+  filter: drop-shadow(0 4px 8px rgba(120, 100, 115, 0.1));
+}
+.egg-cell {
     width: 76px;
     height: 76px;
   }
@@ -886,10 +1027,46 @@ body::after {
 .race-running .sperm-style-4 {
   animation: swimHop 0.9s infinite ease-in-out;
 }
+.track-watermark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 190px;
+  height: auto;
+  transform: translate(-50%, -50%);
+  opacity: 0.16;
+  pointer-events: none;
+  z-index: 1;
+}
+.qr-card-bubbles {
+  display: block;
+  width: 78px;
+  height: auto;
+  margin: 0 auto 8px;
+  filter: drop-shadow(0 4px 8px rgba(120, 100, 115, 0.1));
+}
 .egg-cell {
   transition: transform 0.8s ease, box-shadow 0.8s ease;
 }
-.track:has(.race-running) .egg-cell {
+.track:has(.race-running) .track-watermark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 190px;
+  height: auto;
+  transform: translate(-50%, -50%);
+  opacity: 0.16;
+  pointer-events: none;
+  z-index: 1;
+}
+.qr-card-bubbles {
+  display: block;
+  width: 78px;
+  height: auto;
+  margin: 0 auto 8px;
+  filter: drop-shadow(0 4px 8px rgba(120, 100, 115, 0.1));
+}
+.egg-cell {
   box-shadow: 0 12px 42px #ed92af55;
   animation: eggPulse 0.8s infinite ease-in-out;
 }
@@ -1058,9 +1235,9 @@ body::after {
 }
 
 .arrival-title,
-.guest-card .arrival-title,
 .topbar .arrival-title {
   margin: 0 0 12px;
+  color: #5a5a5a;
   font-family: 'Bobby Jones', 'Bobby Jones Soft', 'Baloo 2', 'Trebuchet MS', sans-serif;
   font-size: clamp(46px, 7.5vw, 72px);
   font-weight: 900;
@@ -1069,9 +1246,7 @@ body::after {
   text-shadow: 0 3px 10px rgba(79, 93, 117, 0.12);
 }
 
-.guest-card .arrival-title,
 .topbar .arrival-title {
-  font-size: clamp(30px, 6.5vw, 50px);
   white-space: nowrap;
 }
 
@@ -1139,19 +1314,16 @@ body::after {
 }
 
 .arrival-boy,
-.guest-card .arrival-boy,
 .topbar .arrival-boy {
   color: #4f9ee3;
 }
 
 .arrival-or,
-.guest-card .arrival-or,
 .topbar .arrival-or {
   color: #5a5a5a;
 }
 
 .arrival-girl,
-.guest-card .arrival-girl,
 .topbar .arrival-girl {
   color: #f38ba8;
 }
@@ -1336,11 +1508,6 @@ body::after {
 @media (max-height: 760px) {
   .arrival-card {
     padding: 22px 22px 18px;
-  }
-
-  .arrival-title {
-    margin-bottom: 6px;
-    font-size: clamp(34px, 5.5vh, 52px);
   }
 
   .arrival-subtitle {
@@ -1662,9 +1829,9 @@ h2,
 }
 
 /* Arrival Header Colors & Sizes Across All Views */
-.guest-card h1,
-.organizer-card h1,
-.race-heading h1 {
+.guest-card h1:not(.guest-title),
+.organizer-card h1:not(.arrival-title),
+.race-heading h1:not(.arrival-title):not(.race-title) {
   font-size: clamp(36px, 6vw, 56px);
   font-weight: 900;
   letter-spacing: 2px;
@@ -1673,9 +1840,9 @@ h2,
   text-shadow: 0 3px 10px rgba(79, 93, 117, 0.12);
 }
 
-.guest-card h1 span,
-.organizer-card h1 span,
-.race-heading h1 span {
+.guest-card h1:not(.guest-title) span,
+.organizer-card h1:not(.arrival-title) span,
+.race-heading h1:not(.arrival-title):not(.race-title) span {
   color: #f38ba8;
 }
 
