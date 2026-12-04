@@ -2,7 +2,16 @@ import { useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, FormEvent } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { decryptGender } from './revealCrypto'
+import { PhotoboothModal, type GuestPrediction } from './components/PhotoboothModal'
 import './App.css'
+import assetMain from './assets/Blue and Pink Watercolor Gender Reveal Invitation.png'
+import asset1 from './assets/Blue and Pink Watercolor Gender Reveal Invitation (1).png'
+import asset2 from './assets/Blue and Pink Watercolor Gender Reveal Invitation (2).png'
+import asset3 from './assets/Blue and Pink Watercolor Gender Reveal Invitation (3).png'
+import asset4 from './assets/Blue and Pink Watercolor Gender Reveal Invitation (4).png'
+import asset5 from './assets/Blue and Pink Watercolor Gender Reveal Invitation (5).png'
+import asset6 from './assets/Blue and Pink Watercolor Gender Reveal Invitation (6).png'
+import asset7 from './assets/Blue and Pink Watercolor Gender Reveal Invitation (7).png'
 import {
   addEntry,
   fetchEntries,
@@ -20,6 +29,7 @@ function App() {
   const view = new URLSearchParams(window.location.search).get('view')
   const isGuest = view === 'guest'
   const isOrganizer = view === 'organizer'
+  const isArrival = view === 'arrival'
   const [entries, setEntries] = useState<RaceEntry[]>(() => readLocalEntries())
   const [raceStarted, setRaceStarted] = useState(false)
   const [raceSecondsLeft, setRaceSecondsLeft] = useState(60)
@@ -32,7 +42,17 @@ function App() {
   )
   const [organizerUnlocked, setOrganizerUnlocked] = useState(() => sessionStorage.getItem('gender-reveal-organizer') === 'true')
   const [submitted, setSubmitted] = useState(() => localStorage.getItem('gender-reveal-submitted') === 'true')
+  const [guestPrediction, setGuestPrediction] = useState<GuestPrediction | null>(() => {
+    try {
+      const saved = localStorage.getItem('gender-reveal-guest-prediction')
+      return saved ? (JSON.parse(saved) as GuestPrediction) : null
+    } catch {
+      return null
+    }
+  })
+  const [photoboothOpen, setPhotoboothOpen] = useState(false)
   const [error, setError] = useState('')
+  const [isFullscreen, setIsFullscreen] = useState(false)
 
   useEffect(() => {
     if (!raceStarted) return
@@ -105,18 +125,151 @@ function App() {
     return url.toString()
   }, [])
 
+  const wifiQrValue = 'WIFI:T:WPA;S:GenderReveal;P:12345678;;'
+  const arrivalGuestUrl = 'https://gender-reveal-sigma-olive.vercel.app/?view=guest'
+
+  useEffect(() => {
+    if (!isArrival) return
+    let wakeLock: WakeLockSentinel | null = null
+    const requestWakeLock = async () => {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen')
+        }
+      } catch {
+        // Ignore if wake lock is unavailable or denied
+      }
+    }
+    requestWakeLock()
+    const onFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement))
+    }
+    document.addEventListener('fullscreenchange', onFullscreenChange)
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange)
+      wakeLock?.release().catch(() => {})
+    }
+  }, [isArrival])
+
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen()
+      } else {
+        await document.exitFullscreen()
+      }
+    } catch {
+      // Ignore fullscreen errors
+    }
+  }
+
+  if (isArrival) {
+    return (
+      <main className="arrival-page">
+        <div className="arrival-wash arrival-wash-pink" aria-hidden="true" />
+        <div className="arrival-wash arrival-wash-blue" aria-hidden="true" />
+
+        <img src={asset1} alt="" className="arrival-deco arrival-deco-1" aria-hidden="true" />
+        <img src={asset2} alt="" className="arrival-deco arrival-deco-2" aria-hidden="true" />
+        <img src={asset3} alt="" className="arrival-deco arrival-deco-3" aria-hidden="true" />
+        <img src={asset4} alt="" className="arrival-deco arrival-deco-4" aria-hidden="true" />
+
+        <section className="arrival-card">
+          <img src={asset5} alt="" className="arrival-card-deco arrival-card-deco-tl" aria-hidden="true" />
+          <img src={asset6} alt="" className="arrival-card-deco arrival-card-deco-tr" aria-hidden="true" />
+          <img src={asset7} alt="" className="arrival-card-deco arrival-card-deco-bl" aria-hidden="true" />
+          <img src={assetMain} alt="" className="arrival-card-deco arrival-card-deco-br" aria-hidden="true" />
+
+          <header className="arrival-header">
+            <h1 className="arrival-title">
+              <span className="arrival-boy">BOY</span>{' '}
+              <span className="arrival-or">OR</span>{' '}
+              <span className="arrival-girl">GIRL?</span>
+            </h1>
+            <p className="arrival-subtitle">
+              JOIN US FOR A JOYFUL CELEBRATION
+              <br />
+              AS WE REVEAL THE SWEETEST SURPRISE!
+            </p>
+            <p className="arrival-parents">
+              <span className="arrival-parents-line" aria-hidden="true" />
+              <span className="arrival-girl">MAXINE</span>{' '}
+              <span className="arrival-amp">&amp;</span>{' '}
+              <span className="arrival-boy">SPENCER</span>
+              <span className="arrival-parents-line" aria-hidden="true" />
+            </p>
+          </header>
+
+          <div className="arrival-qr-grid">
+            <div className="arrival-qr-box">
+              <h2>1. Connect to Wi-Fi</h2>
+              <p>Scan to join automatically</p>
+              <div className="qr-box">
+                <QRCodeSVG value={wifiQrValue} size={180} level="M" marginSize={2} />
+              </div>
+              <div className="arrival-wifi-details">
+                <span><strong>Wi-Fi:</strong> GenderReveal</span>
+              </div>
+            </div>
+
+            <div className="arrival-qr-box">
+              <h2>2. Join the Reveal</h2>
+              <p>Scan to cast your vote</p>
+              <div className="qr-box">
+                <QRCodeSVG value={arrivalGuestUrl} size={180} level="M" marginSize={2} />
+              </div>
+              <div className="arrival-wifi-details">
+                <span><strong>Guest Page</strong></span>
+                <span>Enter your guess &amp; baby name</span>
+              </div>
+            </div>
+          </div>
+
+          <footer className="arrival-footer">
+            <p className="arrival-guest-count">
+              <strong>{entries.length}</strong>{' '}
+              {entries.length === 1 ? 'guest has' : 'guests have'} joined so far!
+            </p>
+            <p className="arrival-date">TUESDAY | 05 DEC</p>
+          </footer>
+        </section>
+
+        <button
+          type="button"
+          className="arrival-fullscreen-btn"
+          onClick={toggleFullscreen}
+          aria-label={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+          title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+        >
+          {isFullscreen ? (
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
+            </svg>
+          ) : (
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+            </svg>
+          )}
+        </button>
+      </main>
+    )
+  }
+
   const submitEntry = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError('')
     const form = new FormData(event.currentTarget)
 
     try {
-      await addEntry(EVENT_ID, {
+      const guestEntry: GuestPrediction = {
         name: String(form.get('name')).trim(),
         prediction: form.get('prediction') as 'Boy' | 'Girl',
         babyName: String(form.get('babyName')).trim(),
-      })
+      }
+      await addEntry(EVENT_ID, guestEntry)
       localStorage.setItem('gender-reveal-submitted', 'true')
+      localStorage.setItem('gender-reveal-guest-prediction', JSON.stringify(guestEntry))
+      setGuestPrediction(guestEntry)
       setSubmitted(true)
       event.currentTarget.reset()
       setEntries(await fetchEntries(EVENT_ID))
@@ -245,6 +398,11 @@ function App() {
             </div>
           )}
         </section>
+        <PhotoboothModal
+          open={photoboothOpen}
+          onClose={() => setPhotoboothOpen(false)}
+          guest={guestPrediction}
+        />
       </main>
     )
   }
@@ -261,6 +419,13 @@ function App() {
               <div className="success-check">✓</div>
               <h2>You’re in the race!</h2>
               <p>Your prediction is now locked for this race.</p>
+              <button
+                type="button"
+                className="photobooth-cta-button"
+                onClick={() => setPhotoboothOpen(true)}
+              >
+                📸 Take a Photobooth Selfie (MyDay Ready)
+              </button>
             </div>
           ) : (
             <form onSubmit={submitEntry}>
@@ -282,6 +447,11 @@ function App() {
             </form>
           )}
         </section>
+        <PhotoboothModal
+          open={photoboothOpen}
+          onClose={() => setPhotoboothOpen(false)}
+          guest={guestPrediction}
+        />
       </main>
     )
   }
@@ -370,6 +540,7 @@ function App() {
             <QRCodeSVG value={guestUrl} size={170} level="M" marginSize={1} />
           </div>
           {!isSupabaseConfigured && <small>Demo mode · local device only</small>}
+          <a className="organizer-link" href={`${window.location.pathname}?view=arrival`}>Guest arrival poster</a>
           <a className="organizer-link" href={`${window.location.pathname}?view=organizer`}>Organizer controls</a>
         </section>
 
