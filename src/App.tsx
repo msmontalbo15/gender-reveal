@@ -15,6 +15,7 @@ import asset7 from './assets/Blue and Pink Watercolor Gender Reveal Invitation (
 import {
   addEntry,
   fetchEntries,
+  fetchGuestEntryByDevice,
   isSupabaseConfigured,
   readLocalEntries,
   subscribeToEntries,
@@ -53,6 +54,33 @@ function App() {
   const [photoboothOpen, setPhotoboothOpen] = useState(false)
   const [error, setError] = useState('')
   const [isFullscreen, setIsFullscreen] = useState(false)
+
+  useEffect(() => {
+    if (!isGuest) return
+    let active = true
+    fetchGuestEntryByDevice(EVENT_ID).then((entry) => {
+      if (!active) return
+      if (entry) {
+        const prediction: GuestPrediction = {
+          name: entry.name,
+          prediction: entry.prediction,
+          babyName: entry.babyName,
+        }
+        setSubmitted(true)
+        setGuestPrediction(prediction)
+        localStorage.setItem('gender-reveal-submitted', 'true')
+        localStorage.setItem('gender-reveal-guest-prediction', JSON.stringify(prediction))
+      } else {
+        setSubmitted(false)
+        setGuestPrediction(null)
+        localStorage.removeItem('gender-reveal-submitted')
+        localStorage.removeItem('gender-reveal-guest-prediction')
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [isGuest])
 
   useEffect(() => {
     if (!raceStarted) return
@@ -342,6 +370,8 @@ function App() {
   if (isOrganizer) {
     return (
       <main className="organizer-page">
+        <img src={asset1} alt="" className="page-deco page-deco-tl" aria-hidden="true" />
+        <img src={asset2} alt="" className="page-deco page-deco-br" aria-hidden="true" />
         <section className="organizer-card">
           <p className="guest-kicker">Private event controls</p>
           <h1>Organizer</h1>
@@ -410,9 +440,13 @@ function App() {
   if (isGuest) {
     return (
       <main className="guest-page">
+        <img src={asset5} alt="" className="page-deco page-deco-tl" aria-hidden="true" />
+        <img src={asset6} alt="" className="page-deco page-deco-tr" aria-hidden="true" />
+        <img src={asset7} alt="" className="page-deco page-deco-bl" aria-hidden="true" />
+        <img src={assetMain} alt="" className="page-deco page-deco-br" aria-hidden="true" />
         <section className="guest-card">
           <p className="guest-kicker">The greatest race ever</p>
-          <h1>Boy or <span>Girl?</span></h1>
+          <h1 className="arrival-title"><span className="arrival-boy">BOY</span> <span className="arrival-or">OR</span> <span className="arrival-girl">GIRL?</span></h1>
           <p className="guest-intro">Join the race and make your prediction!</p>
           {submitted ? (
             <div className="success-card">
@@ -476,7 +510,7 @@ function App() {
           {showReveal ? (
             <h1 className={`revealed-title ${revealGender.toLowerCase()}`}>It’s a <span>{revealGender}!</span></h1>
           ) : (
-            <h1>Boy or <span>Girl?</span></h1>
+            <h1 className="arrival-title"><span className="arrival-boy">BOY</span> <span className="arrival-or">OR</span> <span className="arrival-girl">GIRL?</span></h1>
           )}
         </div>
 

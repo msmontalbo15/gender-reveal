@@ -1,5 +1,44 @@
+/* Global Arrival-Inspired Base Theme */
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: linear-gradient(120deg, #e8f4fd 0%, #ffffff 48%, #fdebf1 100%);
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::before {
+  top: -160px;
+  left: -160px;
+  background: radial-gradient(circle, #f8b4c8 0%, transparent 70%);
+  animation: arrivalWashFloat 14s ease-in-out infinite alternate;
+}
+
+body::after {
+  bottom: -160px;
+  right: -160px;
+  background: radial-gradient(circle, #9fd0f5 0%, transparent 70%);
+  animation: arrivalWashFloat 16s ease-in-out infinite alternate-reverse;
+}
+
 /* Gender reveal race styles */
 .host-page {
+  position: relative;
+  z-index: 1;
   width: min(1180px, calc(100% - 32px));
   min-height: 100vh;
   margin: auto;
@@ -917,7 +956,14 @@
 }
 .gender-options label:hover {
   transform: translateY(-2px);
+}
+.gender-options label.boy:hover {
+  border-color: #78bee5;
+  background-color: rgba(120, 190, 229, 0.12);
+}
+.gender-options label.girl:hover {
   border-color: #f49ab5;
+  background-color: rgba(244, 154, 181, 0.12);
 }
 .organizer-card,
 .guest-card {
@@ -1011,7 +1057,9 @@
   left: 22px;
 }
 
-.arrival-title {
+.arrival-title,
+.guest-card .arrival-title,
+.topbar .arrival-title {
   margin: 0 0 12px;
   font-family: 'Bobby Jones', 'Bobby Jones Soft', 'Baloo 2', 'Trebuchet MS', sans-serif;
   font-size: clamp(46px, 7.5vw, 72px);
@@ -1019,6 +1067,12 @@
   letter-spacing: 3px;
   line-height: 1.05;
   text-shadow: 0 3px 10px rgba(79, 93, 117, 0.12);
+}
+
+.guest-card .arrival-title,
+.topbar .arrival-title {
+  font-size: clamp(30px, 6.5vw, 50px);
+  white-space: nowrap;
 }
 
 .arrival-deco {
@@ -1084,15 +1138,21 @@
   right: -18px;
 }
 
-.arrival-boy {
+.arrival-boy,
+.guest-card .arrival-boy,
+.topbar .arrival-boy {
   color: #4f9ee3;
 }
 
-.arrival-or {
+.arrival-or,
+.guest-card .arrival-or,
+.topbar .arrival-or {
   color: #5a5a5a;
 }
 
-.arrival-girl {
+.arrival-girl,
+.guest-card .arrival-girl,
+.topbar .arrival-girl {
   color: #f38ba8;
 }
 
@@ -1550,4 +1610,125 @@
   background: transparent;
   color: #cbd5e1;
   border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.pb-corner {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.pb-corner-tl { top: -12px; left: -12px; }
+.pb-corner-tr { top: -12px; right: -12px; }
+.pb-corner-bl { bottom: -12px; left: -12px; }
+.pb-corner-br { bottom: -12px; right: -12px; }
+
+/* Shared Watercolor Corner Decorations */
+.guest-page,
+.organizer-page {
+  position: relative;
+  overflow: hidden;
+}
+
+.guest-card,
+.organizer-card {
+  position: relative;
+  z-index: 1;
+}
+
+.page-deco {
+  position: fixed;
+  width: clamp(110px, 18vw, 220px);
+  height: auto;
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.page-deco-tl { top: -16px; left: -16px; }
+.page-deco-tr { top: -16px; right: -16px; }
+.page-deco-bl { bottom: -16px; left: -16px; }
+.page-deco-br { bottom: -16px; right: -16px; }
+
+/* Arrival Display Font for Headings Across All Views */
+h1,
+h2,
+.pb-top strong,
+.pb-badge strong {
+  font-family: 'Bobby Jones', 'Bobby Jones Soft', 'Baloo 2', 'Trebuchet MS', sans-serif;
+}
+
+/* Arrival Header Colors & Sizes Across All Views */
+.guest-card h1,
+.organizer-card h1,
+.race-heading h1 {
+  font-size: clamp(36px, 6vw, 56px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  line-height: 1.05;
+  color: #4f9ee3;
+  text-shadow: 0 3px 10px rgba(79, 93, 117, 0.12);
+}
+
+.guest-card h1 span,
+.organizer-card h1 span,
+.race-heading h1 span {
+  color: #f38ba8;
+}
+
+.guest-card h2,
+.organizer-card h2,
+.qr-card h2,
+.entries-card h2 {
+  color: #5a5a5a;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.guest-intro,
+.guest-kicker,
+.race-heading p {
+  color: #b88424;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+/* Uniform Arrival Card Surface Across All Pages */
+.guest-card,
+.organizer-card,
+.race-panel,
+.qr-card,
+.entries-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border: 1px solid #f1ccd8;
+  border-radius: 30px;
+  box-shadow: 0 24px 60px rgba(79, 93, 117, 0.1);
+}
+
+/* Full-width Dynamic Team Banner in Live Preview */
+.photobooth-overlay {
+  inset: 0;
+  border: 0;
+  padding: 1.15rem 0 1.35rem;
+}
+
+.pb-badge {
+  width: 100%;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-top: 2px solid rgba(255, 255, 255, 0.9);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.9);
+}
+
+.pb-badge.boy {
+  background: linear-gradient(90deg, rgba(79, 158, 227, 0.96), rgba(56, 139, 212, 0.96));
+}
+
+.pb-badge.girl {
+  background: linear-gradient(90deg, rgba(243, 139, 168, 0.96), rgba(244, 114, 150, 0.96));
 }
